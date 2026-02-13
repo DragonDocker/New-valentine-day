@@ -1,0 +1,1630 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>💘 For My Girl</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --bg0: #07060a;
+            --bg1: #0f0b18;
+
+            --glass: rgba(255, 255, 255, .06);
+            --glass2: rgba(255, 255, 255, .09);
+            --border: rgba(255, 255, 255, .10);
+
+            --text: #f7f6ff;
+            --muted: #c9c7de;
+
+            /* Flirty neon palette */
+            --a1: #ff2d8d;
+            /* rose */
+            --a2: #7c3aed;
+            /* violet */
+            --a3: #22c55e;
+            /* mint */
+            --a4: #38bdf8;
+            /* sky */
+
+            --shadow: 0 22px 70px rgba(0, 0, 0, .55);
+            --radius: 26px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+            color: var(--text);
+            background:
+                radial-gradient(1100px 700px at 18% 10%, rgba(255, 45, 141, .16), transparent 60%),
+                radial-gradient(900px 700px at 85% 20%, rgba(124, 58, 237, .16), transparent 58%),
+                radial-gradient(900px 700px at 45% 95%, rgba(56, 189, 248, .10), transparent 60%),
+                linear-gradient(180deg, var(--bg0), var(--bg1));
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        .wrap {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 18px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            padding: 16px 16px;
+            border-radius: var(--radius);
+            background: linear-gradient(180deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, .03));
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(255, 255, 255, .08);
+            position: sticky;
+            top: 14px;
+            z-index: 20;
+            backdrop-filter: blur(14px);
+        }
+
+        .title {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.15;
+        }
+
+        .title h1 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 950;
+            letter-spacing: .2px;
+        }
+
+        .title p {
+            margin: 0;
+            margin-top: 6px;
+            font-size: 12.5px;
+            color: var(--muted);
+            line-height: 1.35;
+            max-width: 60ch;
+        }
+
+        .hud {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .pill {
+            padding: 10px 12px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .06);
+            border: 1px solid rgba(255, 255, 255, .09);
+            font-size: 12.5px;
+            color: var(--text);
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            user-select: none;
+        }
+
+        .pill b {
+            font-weight: 950;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--a1), var(--a2));
+            box-shadow: 0 0 18px rgba(255, 45, 141, .55);
+        }
+
+        main {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1.35fr .65fr;
+            gap: 16px;
+        }
+
+        @media (max-width: 920px) {
+            main {
+                grid-template-columns: 1fr;
+            }
+
+            header {
+                position: relative;
+                top: auto;
+            }
+        }
+
+        .panel {
+            border-radius: var(--radius);
+            background: linear-gradient(180deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .025));
+            border: 1px solid rgba(255, 255, 255, .07);
+            box-shadow: var(--shadow);
+            padding: 18px;
+            min-height: 590px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .side {
+            border-radius: var(--radius);
+            background: linear-gradient(180deg, rgba(255, 255, 255, .05), rgba(255, 255, 255, .02));
+            border: 1px solid rgba(255, 255, 255, .07);
+            box-shadow: var(--shadow);
+            padding: 18px;
+            min-height: 590px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        /* Dynamic orbs */
+        .orbs {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            opacity: .9;
+            filter: blur(2px);
+        }
+
+        .orb {
+            position: absolute;
+            width: 240px;
+            height: 240px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, rgba(255, 45, 141, .35), transparent 55%),
+                radial-gradient(circle at 70% 70%, rgba(124, 58, 237, .25), transparent 60%);
+            animation: drift 10s ease-in-out infinite;
+            mix-blend-mode: screen;
+        }
+
+        .orb:nth-child(2) {
+            width: 300px;
+            height: 300px;
+            left: 62%;
+            top: 45%;
+            background: radial-gradient(circle at 30% 30%, rgba(56, 189, 248, .28), transparent 60%),
+                radial-gradient(circle at 70% 70%, rgba(34, 197, 94, .18), transparent 65%);
+            animation-duration: 14s;
+        }
+
+        .orb:nth-child(3) {
+            width: 220px;
+            height: 220px;
+            left: 8%;
+            top: 62%;
+            background: radial-gradient(circle at 30% 30%, rgba(124, 58, 237, .30), transparent 60%),
+                radial-gradient(circle at 70% 70%, rgba(255, 45, 141, .18), transparent 65%);
+            animation-duration: 12s;
+        }
+
+        @keyframes drift {
+            0% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            50% {
+                transform: translate(20px, -18px) scale(1.06);
+            }
+
+            100% {
+                transform: translate(0, 0) scale(1);
+            }
+        }
+
+        .card {
+            background: rgba(255, 255, 255, .05);
+            border: 1px solid rgba(255, 255, 255, .07);
+            border-radius: 20px;
+            padding: 14px;
+        }
+
+        .card h3 {
+            margin: 0;
+            font-size: 13.5px;
+            letter-spacing: .2px;
+            font-weight: 950;
+        }
+
+        .card p {
+            margin: 0;
+            margin-top: 8px;
+            color: var(--muted);
+            font-size: 12.5px;
+            line-height: 1.55;
+        }
+
+        .sceneTitle {
+            font-size: 19px;
+            font-weight: 950;
+            margin: 0;
+            letter-spacing: .2px;
+        }
+
+        .sceneSub {
+            margin: 10px 0 0 0;
+            color: var(--muted);
+            line-height: 1.65;
+            font-size: 13.5px;
+            max-width: 70ch;
+        }
+
+        .btnRow {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 14px;
+        }
+
+        button {
+            appearance: none;
+            border: none;
+            cursor: pointer;
+            padding: 12px 14px;
+            border-radius: 16px;
+            font-weight: 950;
+            letter-spacing: .2px;
+            background: rgba(255, 255, 255, .07);
+            color: var(--text);
+            border: 1px solid rgba(255, 255, 255, .10);
+            transition: transform .14s ease, background .14s ease, border .14s ease, box-shadow .14s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, .10);
+            border: 1px solid rgba(255, 255, 255, .16);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, .25);
+        }
+
+        button:active {
+            transform: translateY(0px) scale(.98);
+        }
+
+        /* Button shine */
+        button::after {
+            content: "";
+            position: absolute;
+            inset: -60%;
+            background: linear-gradient(120deg, transparent, rgba(255, 255, 255, .10), transparent);
+            transform: translateX(-60%) rotate(15deg);
+            transition: transform .45s ease;
+            pointer-events: none;
+        }
+
+        button:hover::after {
+            transform: translateX(60%) rotate(15deg);
+        }
+
+        .primary {
+            background: linear-gradient(135deg, var(--a1), var(--a2));
+            border: 0;
+            color: #07060a;
+            box-shadow: 0 18px 45px rgba(255, 45, 141, .18);
+        }
+
+        .primary:hover {
+            box-shadow: 0 22px 55px rgba(255, 45, 141, .25);
+        }
+
+        .mint {
+            background: linear-gradient(135deg, var(--a3), var(--a4));
+            border: 0;
+            color: #07060a;
+            box-shadow: 0 18px 45px rgba(56, 189, 248, .14);
+        }
+
+        .danger {
+            background: rgba(255, 45, 141, .10);
+            border: 1px solid rgba(255, 45, 141, .25);
+            color: #ffd3e6;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 16px;
+            background: rgba(0, 0, 0, .25);
+            border: 1px solid rgba(255, 255, 255, .10);
+            color: var(--text);
+            outline: none;
+            font-weight: 950;
+            margin-top: 8px;
+        }
+
+        input:focus {
+            border-color: rgba(255, 45, 141, .55);
+            box-shadow: 0 0 0 4px rgba(255, 45, 141, .12);
+        }
+
+        .tiny {
+            font-size: 12px;
+            color: var(--muted);
+            line-height: 1.55;
+        }
+
+        /* Toasts */
+        .toastWrap {
+            position: fixed;
+            right: 18px;
+            bottom: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 999;
+            pointer-events: none;
+        }
+
+        .toast {
+            pointer-events: auto;
+            width: min(390px, calc(100vw - 36px));
+            padding: 12px 14px;
+            border-radius: 18px;
+            background: rgba(12, 10, 18, .86);
+            border: 1px solid rgba(255, 255, 255, .08);
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(14px);
+            animation: pop .18s ease;
+        }
+
+        .toast b {
+            display: block;
+            font-size: 12.5px;
+            font-weight: 950;
+        }
+
+        .toast span {
+            display: block;
+            margin-top: 4px;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.45;
+        }
+
+        @keyframes pop {
+            from {
+                transform: translateY(10px);
+                opacity: .0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Progress */
+        .progress {
+            height: 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .06);
+            border: 1px solid rgba(255, 255, 255, .08);
+            overflow: hidden;
+        }
+
+        .bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(135deg, var(--a1), var(--a2));
+            border-radius: 999px;
+            transition: width .35s ease;
+        }
+
+        /* Chips */
+        .chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .chip {
+            padding: 9px 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .06);
+            border: 1px solid rgba(255, 255, 255, .09);
+            font-size: 12px;
+            font-weight: 950;
+            cursor: pointer;
+            user-select: none;
+            transition: transform .12s ease, background .12s ease;
+        }
+
+        .chip:hover {
+            transform: translateY(-1px);
+            background: rgba(255, 255, 255, .09);
+        }
+
+        .chip.active {
+            background: linear-gradient(135deg, rgba(255, 45, 141, .22), rgba(124, 58, 237, .18));
+            border-color: rgba(255, 45, 141, .22);
+        }
+
+        /* Level 2 */
+        .arena {
+            margin-top: 16px;
+            width: 100%;
+            height: 360px;
+            border-radius: 22px;
+            background: rgba(0, 0, 0, .25);
+            border: 1px solid rgba(255, 255, 255, .08);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .player {
+            width: 52px;
+            height: 52px;
+            border-radius: 18px;
+            position: absolute;
+            bottom: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, rgba(255, 45, 141, .95), rgba(124, 58, 237, .85));
+            box-shadow: 0 18px 45px rgba(255, 45, 141, .20);
+            border: 1px solid rgba(255, 255, 255, .12);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 950;
+            color: #07060a;
+            user-select: none;
+        }
+
+        .fall {
+            position: absolute;
+            top: -40px;
+            padding: 10px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 950;
+            border: 1px solid rgba(255, 255, 255, .10);
+            background: rgba(255, 255, 255, .06);
+            backdrop-filter: blur(10px);
+            color: var(--text);
+            white-space: nowrap;
+            user-select: none;
+        }
+
+        .fall.good {
+            border-color: rgba(34, 197, 94, .28);
+            background: rgba(34, 197, 94, .08);
+        }
+
+        .fall.trap {
+            border-color: rgba(255, 45, 141, .25);
+            background: rgba(255, 45, 141, .08);
+        }
+
+        /* Memory */
+        .grid {
+            margin-top: 16px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        @media (max-width: 520px) {
+            .grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .mcard {
+            height: 86px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, .08);
+            background: rgba(255, 255, 255, .05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 950;
+            color: rgba(255, 255, 255, .0);
+            cursor: pointer;
+            transition: transform .12s ease, background .12s ease, border .12s ease;
+            user-select: none;
+            overflow: hidden;
+        }
+
+        .mcard:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, .07);
+        }
+
+        .mcard.revealed {
+            color: var(--text);
+            background: rgba(255, 45, 141, .10);
+            border-color: rgba(255, 45, 141, .22);
+        }
+
+        .mcard.matched {
+            background: rgba(34, 197, 94, .10);
+            border-color: rgba(34, 197, 94, .22);
+            color: var(--text);
+            cursor: default;
+        }
+
+        .mcard span {
+            font-size: 12px;
+            padding: 0 8px;
+            text-align: center;
+            line-height: 1.2;
+        }
+
+        /* Choices */
+        .choiceGrid {
+            margin-top: 16px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        @media (max-width: 520px) {
+            .choiceGrid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Letter */
+        .letter {
+            margin-top: 16px;
+            padding: 16px;
+            border-radius: 22px;
+            background: rgba(255, 255, 255, .04);
+            border: 1px solid rgba(255, 255, 255, .06);
+            line-height: 1.75;
+            color: #f0efff;
+            font-size: 14px;
+        }
+
+        .letter b {
+            color: #fff;
+        }
+
+        .center {
+            text-align: center;
+        }
+
+        /* Slider */
+        .sliderWrap {
+            margin-top: 12px;
+            padding: 12px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, .04);
+            border: 1px solid rgba(255, 255, 255, .06);
+        }
+
+        input[type="range"] {
+            margin-top: 10px;
+            width: 100%;
+        }
+
+        /* Spin */
+        .spinBox {
+            margin-top: 14px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .spinResult {
+            flex: 1;
+            min-width: 200px;
+            padding: 12px 14px;
+            border-radius: 18px;
+            background: rgba(0, 0, 0, .22);
+            border: 1px solid rgba(255, 255, 255, .08);
+            font-weight: 950;
+            color: rgba(255, 255, 255, .9);
+        }
+
+        /* Music Widget */
+        .musicWidget {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .disk {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: conic-gradient(from 0deg, var(--a1), var(--a2), var(--a4), var(--a1));
+            animation: spin 3s linear infinite;
+            box-shadow: 0 0 15px rgba(255, 45, 141, 0.4);
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .musicInfo {
+            font-size: 12px;
+            line-height: 1.3;
+        }
+
+        .musicInfo b {
+            display: block;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="toastWrap" id="toastWrap"></div>
+
+    <div class="wrap">
+        <header>
+            <div class="title">
+                <h1>💘</h1>
+                <p id="subline">Open it. Don’t act shy.</p>
+            </div>
+
+            <div class="hud">
+                <div class="pill"><span class="dot"></span> Level: <b id="hudLevel">1</b></div>
+                <div class="pill">Score: <b id="hudScore">0</b></div>
+                <div class="pill">🏆 <b id="hudAch">0</b></div>
+            </div>
+        </header>
+
+        <main>
+            <section class="panel">
+                <div class="orbs">
+                    <div class="orb" style="left:10%; top:15%;"></div>
+                    <div class="orb"></div>
+                    <div class="orb"></div>
+                </div>
+                <div id="scene"></div>
+            </section>
+
+            <aside class="side">
+                <!-- MUSIC PLAYER -->
+                <div class="card">
+                    <h3>🎵 Now Playing</h3>
+                    <div class="musicWidget" style="margin-top:10px;">
+                        <div class="disk"></div>
+                        <div class="musicInfo">
+                            <b>Our Vibe</b>
+                            <span style="color:var(--muted)">Playlist: Obsessed</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>🖤</h3>
+                    <p id="dazaiLine">You’re making it hard to pretend I’m not obsessed.</p>
+                </div>
+
+                <div class="card">
+                    <h3>📍</h3>
+                    <div class="progress" style="margin-top:10px;">
+                        <div class="bar" id="progressBar"></div>
+                    </div>
+                    <p class="tiny" style="margin-top:10px;">
+                        Keep going. I like watching you.
+                    </p>
+                </div>
+
+                <div class="card">
+                    <h3>🏆</h3>
+                    <p id="achList" class="tiny">None yet.</p>
+                </div>
+
+                <!-- FLIRTY EXTRA PANEL -->
+                <div class="card">
+                    <h3>😈 Buttons</h3>
+                    <p class="tiny">Press one. I dare you.</p>
+                    <div class="btnRow">
+                        <button id="btnMiss">I miss you</button>
+                        <button id="btnJealous">Jealous</button>
+                        <button class="mint" id="btnCompliment">Compliment</button>
+                        <button class="primary" id="btnReason">Why I Love You</button>
+                    </div>
+
+                    <div class="sliderWrap">
+                        <div class="tiny"><b>Kiss Meter</b></div>
+                        <div class="tiny">How badly do you want a kiss?</div>
+                        <input type="range" id="kissRange" min="0" max="100" value="20" />
+                        <div class="tiny" id="kissText" style="margin-top:8px;">20%… cute.</div>
+                    </div>
+
+                    <div class="spinBox">
+                        <button class="primary" id="spinDare">Spin a dare</button>
+                        <div class="spinResult" id="dareResult">…</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>💬 Mood</h3>
+                    <p class="tiny">Pick one.</p>
+                    <div class="chips" id="moodChips"></div>
+                </div>
+
+                <div class="card">
+                    <h3>💾</h3>
+                    <p class="tiny">Reset if you’re brave.</p>
+                    <div class="btnRow">
+                        <button class="danger" id="resetSave">Reset</button>
+                    </div>
+                </div>
+            </aside>
+        </main>
+    </div>
+
+    <script>
+        /* ==========================
+           EDIT THESE
+        ========================== */
+        const GF_NAME = "My Girl"; // her name
+        const SECRET_PASSWORDS = ["baby", "mine", "cutie", "iloveyou", "anurag"];
+        const SECRET_EGG_CODE = "foreheadkiss";
+
+        const INSIDE_JOKES = [
+            "Your smile",
+            "My hoodie",
+            "Late replies",
+            "That one song",
+            "Your eyes",
+            "Our vibe",
+            "Your laugh",
+            "My weakness"
+        ];
+
+        const DATE_CHOICES = [
+            { emoji: "🍕", title: "Food Date", text: "Food first. Then I steal your fries." },
+            { emoji: "🎬", title: "Movie Date", text: "Movie on. You pretending to watch. Me watching you." },
+            { emoji: "🌌", title: "Long Walk", text: "Walk. Talking. Silence. The good kind." },
+            { emoji: "🎮", title: "Gaming Date", text: "You win. I accuse you. I lose anyway." },
+        ];
+
+        const COMPLIMENTS = [
+            { t: "You’re beautiful.", type: "good" },
+            { t: "Your smile is unfair.", type: "good" },
+            { t: "I’m proud of you.", type: "good" },
+            { t: "You’re my peace.", type: "good" },
+            { t: "You’re my favorite.", type: "good" },
+            { t: "Come here. Now.", type: "trap" },
+            { t: "You owe me a kiss.", type: "trap" },
+            { t: "Stop being cute.", type: "trap" },
+            { t: "Non-refundable hugs.", type: "trap" },
+        ];
+
+        const DARES = [
+            "Send me a selfie. Right now.",
+            "Text: 'I’m yours.'",
+            "Say my name out loud 😌",
+            "Give me 3 compliments. No excuses.",
+            "Promise me a hug when we meet.",
+            "Tell me one thing you love about me.",
+            "Admit you’re obsessed (a little)."
+        ];
+
+        const REASONS = [
+            "You make everything better.",
+            "Your laugh is my favorite sound.",
+            "You get my weird humor.",
+            "You're the prettiest human.",
+            "I can be myself around you."
+        ];
+
+        /* ==========================
+           SAVE
+        ========================== */
+        let level = 1, score = 0, achievements = [], progress = 0;
+        const SAVE_KEY = "valentine_game_flirty_v2";
+
+        function saveGame() {
+            localStorage.setItem(SAVE_KEY, JSON.stringify({ level, score, achievements, progress }));
+        }
+        function loadGame() {
+            try {
+                const raw = localStorage.getItem(SAVE_KEY);
+                if (!raw) return false;
+                const d = JSON.parse(raw);
+                level = d.level || 1;
+                score = d.score || 0;
+                achievements = Array.isArray(d.achievements) ? d.achievements : [];
+                progress = d.progress || 0;
+                return true;
+            } catch (e) { return false; }
+        }
+        function resetSave() {
+            localStorage.removeItem(SAVE_KEY);
+            location.reload();
+        }
+
+        /* ==========================
+           UI
+        ========================== */
+        const scene = document.getElementById("scene");
+        const hudLevel = document.getElementById("hudLevel");
+        const hudScore = document.getElementById("hudScore");
+        const hudAch = document.getElementById("hudAch");
+        const achList = document.getElementById("achList");
+        const progressBar = document.getElementById("progressBar");
+        const dazaiLine = document.getElementById("dazaiLine");
+        const subline = document.getElementById("subline");
+
+        /* ==========================
+           UTIL
+        ========================== */
+        function setDazai(t) {
+            // Typing effect
+            dazaiLine.textContent = "";
+            let i = 0;
+            const interval = setInterval(() => {
+                dazaiLine.textContent += t.charAt(i);
+                i++;
+                if (i >= t.length) clearInterval(interval);
+            }, 30);
+        }
+
+        function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
+        function shuffle(arr) {
+            const a = [...arr];
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+            return a;
+        }
+
+        function toast(title, msg) {
+            const wrap = document.getElementById("toastWrap");
+            const el = document.createElement("div");
+            el.className = "toast";
+            el.innerHTML = `<b>${title}</b><span>${msg}</span>`;
+            wrap.appendChild(el);
+            setTimeout(() => el.remove(), 4200);
+        }
+
+        function addAch(name) {
+            if (achievements.includes(name)) return;
+            achievements.push(name);
+            toast("🏆 Unlocked", name);
+            confetti({ particleCount: 50, spread: 60, origin: { y: 0.8 } });
+            updateHUD();
+        }
+
+        function updateHUD() {
+            hudLevel.textContent = level;
+            hudScore.textContent = score;
+            hudAch.textContent = achievements.length;
+            progressBar.style.width = `${progress}%`;
+
+            achList.innerHTML = achievements.length
+                ? achievements.map(a => `• ${a}`).join("<br/>")
+                : "None yet.";
+
+            saveGame();
+        }
+
+        /* ==========================
+           EXTRA FLIRTY ELEMENTS
+        ========================== */
+        const moods = [
+            { k: "soft", label: "Soft" },
+            { k: "chaos", label: "Chaos" },
+            { k: "romantic", label: "Romantic" },
+            { k: "clingy", label: "Clingy" },
+            { k: "brat", label: "Brat" },
+        ];
+
+        function initExtras() {
+            // Buttons
+            document.getElementById("btnMiss").onclick = () => {
+                toast("…", "I miss you too. Don’t make me soft.");
+                score += 7;
+                updateHUD();
+            };
+
+            document.getElementById("btnJealous").onclick = () => {
+                toast("No.", "Don’t test me. I get jealous.");
+                setDazai("Jealousy is ugly. But I’d still wear it for you.");
+                score += 5;
+                updateHUD();
+            };
+
+            document.getElementById("btnCompliment").onclick = () => {
+                const lines = [
+                    "You’re trouble. My favorite kind.",
+                    "You look too good. It’s annoying.",
+                    "You’re addictive.",
+                    "Your voice is my weakness.",
+                    "You’re the reason I smile like an idiot."
+                ];
+                toast("For you", lines[Math.floor(Math.random() * lines.length)]);
+                score += 9;
+                updateHUD();
+            };
+
+            document.getElementById("btnReason").onclick = () => {
+                const r = REASONS[Math.floor(Math.random() * REASONS.length)];
+                setDazai(r);
+                toast("Fact", r);
+                confetti({ particleCount: 20, spread: 30, origin: { y: 0.5 }, colors: ['#ff2d8d'] });
+            };
+
+            // Kiss meter
+            const r = document.getElementById("kissRange");
+            const t = document.getElementById("kissText");
+            r.addEventListener("input", () => {
+                const v = parseInt(r.value, 10);
+
+                if (v < 20) t.textContent = `${v}%… acting tough.`;
+                else if (v < 45) t.textContent = `${v}%… okay.`;
+                else if (v < 70) t.textContent = `${v}%… you want it.`;
+                else if (v < 90) t.textContent = `${v}%… needy.`;
+                else t.textContent = `${v}%… come here.`;
+
+                if (v >= 90) addAch("Needy 😳");
+            });
+
+            // Spin dare
+            document.getElementById("spinDare").onclick = () => {
+                const d = DARES[Math.floor(Math.random() * DARES.length)];
+                document.getElementById("dareResult").textContent = d;
+                toast("Dare", "No backing out.");
+                score += 6;
+                updateHUD();
+            };
+
+            // Mood chips
+            const box = document.getElementById("moodChips");
+            box.innerHTML = "";
+            moods.forEach(m => {
+                const el = document.createElement("div");
+                el.className = "chip";
+                el.textContent = m.label;
+                el.onclick = () => {
+                    [...box.querySelectorAll(".chip")].forEach(c => c.classList.remove("active"));
+                    el.classList.add("active");
+                    respondMood(m.k);
+                };
+                box.appendChild(el);
+            });
+        }
+
+        function respondMood(k) {
+            const map = {
+                soft: [
+                    "Okay. Come here.",
+                    "You’re safe with me.",
+                    "I’m proud of you."
+                ],
+                chaos: [
+                    "Chaos mode? Great. I’m doomed.",
+                    "Stop being cute aggressively.",
+                    "You’re dangerous."
+                ],
+                romantic: [
+                    "If I kiss you, it’s your fault.",
+                    "You feel like home.",
+                    "I’d choose you again."
+                ],
+                clingy: [
+                    "Clingy? Good.",
+                    "I like when you need me.",
+                    "Stay. Don’t move."
+                ],
+                brat: [
+                    "Oh you’re being a brat? Cute.",
+                    "Say sorry 😌",
+                    "You’re getting punished with kisses."
+                ]
+            };
+            const arr = map[k] || ["…"];
+            toast("Mood", arr[Math.floor(Math.random() * arr.length)]);
+        }
+
+        /* ==========================
+           ROUTER
+        ========================== */
+        function goToLevel(n) {
+            level = n;
+            if (level === 1) renderLevel1();
+            if (level === 2) renderLevel2();
+            if (level === 3) renderLevel3();
+            if (level === 4) renderLevel4();
+            if (level === 5) renderFinalChoice();
+            updateHUD();
+        }
+
+        /* ==========================
+           LEVEL 1: LOGIN
+        ========================== */
+        function renderLevel1() {
+            setDazai("You’re making it hard to pretend I’m not obsessed.");
+            subline.textContent = "Enter. Don’t act shy.";
+
+            scene.innerHTML = `
+    <h2 class="sceneTitle">Level 1 — Password</h2>
+    <p class="sceneSub">
+      Hi, <b>${GF_NAME}</b>.  
+      You know it. Stop pretending.
+    </p>
+
+    <div class="card" style="margin-top:16px;">
+      <h3>Login</h3>
+      <label class="tiny">Name</label>
+      <input id="user" value="${GF_NAME}" />
+      <label class="tiny" style="margin-top:10px; display:block;">Password</label>
+      <input id="pass" placeholder="type it..." />
+      <div class="btnRow">
+        <button class="primary" id="loginBtn">Enter</button>
+        <button id="hintBtn">Hint</button>
+      </div>
+    </div>
+
+    <p class="tiny" style="margin-top:14px;">
+      If you guess wrong… I’ll laugh.
+    </p>
+  `;
+
+            document.getElementById("hintBtn").onclick = () => {
+                toast("Hint", "baby / mine / cutie / iloveyou");
+            };
+
+            document.getElementById("loginBtn").onclick = () => {
+                const p = (document.getElementById("pass").value || "").trim().toLowerCase();
+
+                if (p === SECRET_EGG_CODE) {
+                    addAch("Forehead Kiss DLC 😌");
+                    toast("Unlocked", "Reward: forehead kisses. Unlimited.");
+                    score += 35;
+                    updateHUD();
+                    return;
+                }
+
+                // ANURAG Cheat Code
+                if (p === "anurag") {
+                    addAch("Master Key 🗝️");
+                    toast("Cheat", "Welcome back, Boss.");
+                    document.getElementById("kissRange").value = 100;
+                    score += 100;
+                    updateHUD();
+                    return;
+                }
+
+                if (SECRET_PASSWORDS.includes(p)) {
+                    score += 55;
+                    addAch("Got In 💘");
+                    toast("Good.", "Come in.");
+                    progress = 18;
+                    confetti({ particleCount: 30, spread: 50 });
+                    goToLevel(2);
+                } else {
+                    score -= 4;
+                    toast("Nope.", "Try again.");
+                    setDazai("Cute. Wrong. Try again.");
+                    updateHUD();
+                }
+            };
+        }
+
+        /* ==========================
+           LEVEL 2: DODGE
+        ========================== */
+        let arena = null, player = null;
+        let px = 50;
+        let running = false;
+        let dodgeTimer = null;
+        let fallTimer = null;
+        let seconds = 0;
+        let caughtGood = 0;
+        let caughtTrap = 0;
+
+        function renderLevel2() {
+            setDazai("Move. Before I start smiling.");
+            subline.textContent = "Catch the good ones.";
+
+            scene.innerHTML = `
+    <h2 class="sceneTitle">Level 2 — Catch</h2>
+    <p class="sceneSub">
+      Catch the green ones.  
+      Pink ones are… agreements.
+    </p>
+
+    <div class="arena" id="arena">
+      <div class="player" id="player">♥</div>
+    </div>
+
+    <div class="btnRow">
+      <button class="primary" id="start">Start</button>
+      <button class="danger" id="stop">Stop</button>
+      <button class="mint" id="skip">Skip</button>
+    </div>
+
+    <p class="tiny" style="margin-top:10px;">
+      Arrow Keys / A-D.
+    </p>
+  `;
+
+            arena = document.getElementById("arena");
+            player = document.getElementById("player");
+            px = 50; seconds = 0; caughtGood = 0; caughtTrap = 0;
+            setPlayer();
+
+            document.getElementById("start").onclick = startDodge;
+            document.getElementById("stop").onclick = stopDodge;
+            document.getElementById("skip").onclick = () => {
+                stopDodge();
+                addAch("Skipped 😭");
+                score += 25;
+                progress = 42;
+                goToLevel(3);
+            };
+        }
+
+        function setPlayer() { player.style.left = px + "%"; }
+
+        function startDodge() {
+            if (running) return;
+            running = true;
+
+            dodgeTimer = setInterval(() => {
+                seconds++;
+                if (seconds % 7 === 0) {
+                    const lines = [
+                        "You’re smiling, aren’t you.",
+                        "Stop being cute.",
+                        "I’m watching.",
+                        "Don’t pretend you don’t like this.",
+                        "Good girl 😌"
+                    ];
+                    toast("…", lines[Math.floor(Math.random() * lines.length)]);
+                }
+                if (seconds >= 26 || score >= 240) {
+                    finishDodge();
+                }
+            }, 1000);
+
+            fallTimer = setInterval(spawnFalling, 440);
+        }
+
+        function stopDodge() {
+            running = false;
+            clearInterval(dodgeTimer);
+            clearInterval(fallTimer);
+            dodgeTimer = null; fallTimer = null;
+            if (arena) {
+                [...arena.querySelectorAll(".fall")].forEach(e => e.remove());
+            }
+        }
+
+        function finishDodge() {
+            stopDodge();
+            if (caughtGood >= 7) addAch("Magnet ✨");
+            if (caughtTrap >= 3) addAch("Agreed 😌");
+            toast("Done.", "Good.");
+            score += 60;
+            progress = 42;
+            confetti();
+            goToLevel(3);
+        }
+
+        function spawnFalling() {
+            const c = COMPLIMENTS[Math.floor(Math.random() * COMPLIMENTS.length)];
+            const el = document.createElement("div");
+            el.className = "fall " + (c.type === "good" ? "good" : "trap");
+            el.textContent = c.t;
+            el.style.left = (6 + Math.random() * 80) + "%";
+            el.dataset.type = c.type;
+            arena.appendChild(el);
+
+            let y = -40;
+            const speed = 2.6 + Math.random() * 2.3;
+
+            const timer = setInterval(() => {
+                y += speed;
+                el.style.top = y + "px";
+
+                const pr = player.getBoundingClientRect();
+                const fr = el.getBoundingClientRect();
+
+                if (fr.bottom >= pr.top && fr.left <= pr.right && fr.right >= pr.left && fr.top <= pr.bottom) {
+                    if (el.dataset.type === "good") {
+                        score += 20; caughtGood++;
+                    } else {
+                        score += 7; caughtTrap++;
+                        toast("Trap.", "Okay. Deal accepted.");
+                    }
+                    updateHUD();
+                    el.remove();
+                    clearInterval(timer);
+                    return;
+                }
+
+                if (y > 390) {
+                    el.remove();
+                    clearInterval(timer);
+                }
+            }, 16);
+        }
+
+        window.addEventListener("keydown", (e) => {
+            if (level !== 2 || !player) return;
+            const k = e.key.toLowerCase();
+            if (k === "arrowleft" || k === "a") px -= 4.7;
+            if (k === "arrowright" || k === "d") px += 4.7;
+            px = clamp(px, 6, 94);
+            setPlayer();
+        });
+
+        /* ==========================
+           LEVEL 3: MEMORY
+        ========================== */
+        let memory = [], revealed = [], matchedCount = 0, lock = false;
+
+        function renderLevel3() {
+            setDazai("If you forget, I’ll forgive you. Maybe.");
+            subline.textContent = "Remember.";
+
+            const pairs = pickPairs(6);
+            memory = shuffle([...pairs, ...pairs]).map((t, i) => ({ id: i, text: t, state: "hidden" }));
+            revealed = []; matchedCount = 0; lock = false;
+
+            scene.innerHTML = `
+    <h2 class="sceneTitle">Level 3 — Remember</h2>
+    <p class="sceneSub">
+      Match the cards.
+    </p>
+
+    <div class="grid" id="grid"></div>
+
+    <div class="btnRow">
+      <button class="primary" id="shuffleBtn">Shuffle</button>
+      <button class="mint" id="skipBtn">Skip</button>
+    </div>
+  `;
+
+            document.getElementById("shuffleBtn").onclick = () => renderLevel3();
+            document.getElementById("skipBtn").onclick = () => {
+                addAch("Pretty Privilege 💅");
+                score += 25;
+                progress = 68;
+                goToLevel(4);
+            };
+
+            drawMemory();
+        }
+
+        function pickPairs(n) {
+            const pool = [...INSIDE_JOKES, "Our future", "Your voice", "My jealousy", "Your chaos", "My calm"];
+            return shuffle(pool).slice(0, n);
+        }
+
+        function drawMemory() {
+            const grid = document.getElementById("grid");
+            grid.innerHTML = "";
+            memory.forEach(card => {
+                const el = document.createElement("div");
+                el.className = "mcard";
+                if (card.state === "revealed") el.classList.add("revealed");
+                if (card.state === "matched") el.classList.add("matched");
+                el.innerHTML = `<span>${card.text}</span>`;
+                el.onclick = () => flipCard(card.id);
+                grid.appendChild(el);
+            });
+        }
+
+        function flipCard(id) {
+            if (lock) return;
+            const c = memory.find(x => x.id === id);
+            if (!c || c.state !== "hidden") return;
+
+            c.state = "revealed";
+            revealed.push(c);
+            drawMemory();
+
+            if (revealed.length === 2) {
+                lock = true;
+                const [a, b] = revealed;
+
+                setTimeout(() => {
+                    if (a.text === b.text) {
+                        a.state = "matched"; b.state = "matched";
+                        matchedCount += 2;
+                        score += 30;
+                        toast("Good.", "You remember.");
+                        if (matchedCount >= memory.length) {
+                            addAch("Kept Us 🫶");
+                            progress = 68;
+                            confetti();
+                            goToLevel(4);
+                        }
+                    } else {
+                        a.state = "hidden"; b.state = "hidden";
+                        score -= 3;
+                        toast("Nope.", "Try again.");
+                    }
+                    revealed = [];
+                    lock = false;
+                    updateHUD();
+                    drawMemory();
+                }, 620);
+            }
+        }
+
+        /* ==========================
+           LEVEL 4: QUIZ
+        ========================== */
+        const QUIZ = [
+            { q: "What’s your boyfriend’s weakness?", a: ["Your smile", "Gym", "Physics", "Sleep"], correct: 0 },
+            { q: "If you say 'I miss you'?", a: ["He acts cool", "He melts", "He ignores", "He runs"], correct: 1 },
+            { q: "Pick the correct statement:", a: ["You’re annoying", "You’re mine", "You’re mid", "You’re temporary"], correct: 1 },
+        ];
+
+        let quizIndex = 0, quizScore = 0;
+
+        function renderLevel4() {
+            setDazai("Answer. Don’t overthink it.");
+            subline.textContent = "Tiny test.";
+
+            quizIndex = 0; quizScore = 0;
+            drawQuiz();
+        }
+
+        function drawQuiz() {
+            const item = QUIZ[quizIndex];
+
+            scene.innerHTML = `
+    <h2 class="sceneTitle">Level 4 — Tiny Test</h2>
+    <p class="sceneSub">Pick one.</p>
+
+    <div class="card" style="margin-top:16px;">
+      <h3>${item.q}</h3>
+      <div class="btnRow" id="quizBtns" style="margin-top:12px;"></div>
+      <p class="tiny" style="margin-top:10px;">Score: <b>${quizScore}</b></p>
+    </div>
+
+    <div class="btnRow">
+      <button class="mint" id="skipQuiz">Skip</button>
+    </div>
+  `;
+
+            document.getElementById("skipQuiz").onclick = () => {
+                addAch("Skipped Again 😭");
+                score += 18;
+                progress = 85;
+                goToLevel(5);
+            };
+
+            const row = document.getElementById("quizBtns");
+            item.a.forEach((opt, idx) => {
+                const b = document.createElement("button");
+                b.textContent = opt;
+                b.onclick = () => answerQuiz(idx);
+                row.appendChild(b);
+            });
+        }
+
+        function answerQuiz(idx) {
+            const item = QUIZ[quizIndex];
+            if (idx === item.correct) {
+                quizScore++;
+                score += 30;
+                toast("Correct.", "Obviously.");
+            } else {
+                score -= 2;
+                toast("Wrong.", "Try not to be cute AND wrong.");
+            }
+            updateHUD();
+
+            quizIndex++;
+            if (quizIndex >= QUIZ.length) {
+                if (quizScore >= 2) addAch("Knows Me 😳");
+                progress = 85;
+                confetti();
+                goToLevel(5);
+            } else drawQuiz();
+        }
+
+        /* ==========================
+           FINAL CHOICE + LETTER
+        ========================== */
+        function renderFinalChoice() {
+            setDazai("Final level. Don’t run.");
+            subline.textContent = "Pick one.";
+
+            scene.innerHTML = `
+    <h2 class="sceneTitle">Final — Choose</h2>
+    <p class="sceneSub">Choose your ending.</p>
+
+    <div class="choiceGrid" id="choices"></div>
+
+    <div class="btnRow">
+      <button class="danger" id="fakeNo">Ignore him</button>
+      <button id="secretBtn">Press this</button>
+    </div>
+  `;
+
+            const c = document.getElementById("choices");
+            c.innerHTML = "";
+
+            DATE_CHOICES.forEach(opt => {
+                const b = document.createElement("button");
+                b.className = "primary";
+                b.style.padding = "14px";
+                b.style.textAlign = "left";
+                b.innerHTML = `${opt.emoji} ${opt.title}`;
+                b.onclick = () => {
+                    score += 70;
+                    addAch("Locked In 💘");
+                    toast("Good.", "That’s the one.");
+                    updateHUD();
+                    renderFinal(opt);
+                };
+                c.appendChild(b);
+            });
+
+            const fake = document.getElementById("fakeNo");
+            let escapeCount = 0;
+
+            fake.onmouseover = () => {
+                escapeCount++;
+                fake.style.transform = `translate(${(Math.random() * 70 - 35)}px, ${(Math.random() * 30 - 15)}px)`;
+                if (escapeCount === 2) toast("Nice try.", "Not allowed.");
+                if (escapeCount === 4) toast("Stop.", "You’re mine.");
+                if (escapeCount === 6) addAch("Runner 😭");
+            };
+            fake.onclick = () => {
+                toast("No.", "Not allowed.");
+                score += 4;
+                updateHUD();
+            };
+
+            document.getElementById("secretBtn").onclick = () => {
+                toast("…", "Nosy.");
+                addAch("Pressed It 😭");
+                score += 12;
+                updateHUD();
+            };
+        }
+
+        function renderFinal(choice) {
+            setDazai("You made it. I’m annoyed. And happy.");
+            progress = 100;
+            updateHUD();
+
+            scene.innerHTML = `
+    <h2 class="sceneTitle">Okay.</h2>
+    <p class="sceneSub">
+      <b>${choice.title}</b>.  
+      ${choice.text}
+    </p>
+
+    <div class="letter">
+      <p><b>${GF_NAME}</b>,</p>
+
+      <p>
+        I tease you a lot.
+        Because I like you too much.
+      </p>
+
+      <p>
+        You make my head quiet.
+        And that’s rare.
+      </p>
+
+      <p class="center" style="font-size:15px; font-weight:950;">
+        Will you be my Valentine? 💘
+      </p>
+
+      <div class="btnRow" style="justify-content:center;">
+        <button class="primary" id="yesBtn">Yes</button>
+        <button class="mint" id="yesBtn2">YES</button>
+        <button class="danger" id="noBtn">No</button>
+      </div>
+    </div>
+  `;
+
+            document.getElementById("yesBtn").onclick = () => yesEnding(false);
+            document.getElementById("yesBtn2").onclick = () => yesEnding(true);
+
+            const no = document.getElementById("noBtn");
+            no.onmouseover = () => {
+                no.style.transform = `translate(${(Math.random() * 70 - 35)}px, ${(Math.random() * 25 - 12)}px)`;
+            };
+            no.onclick = () => {
+                toast("No?", "Cute.");
+                addAch("Tried Saying No 😭");
+                score += 5;
+                updateHUD();
+            };
+        }
+
+        function yesEnding(loud) {
+            addAch("Valentine 💍");
+            score += loud ? 45 : 25;
+            updateHUD();
+
+            toast("Done.", loud ? "YES. Loud." : "Yes.");
+            setDazai("Good. Now you’re stuck with me.");
+
+            // Massive confetti
+            var duration = 3000;
+            var end = Date.now() + duration;
+
+            (function frame() {
+                confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 } });
+                confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 } });
+                if (Date.now() < end) requestAnimationFrame(frame);
+            }());
+
+            scene.innerHTML = `
+    <h2 class="sceneTitle">💘</h2>
+    <p class="sceneSub">
+      Valentine confirmed.
+    </p>
+
+    <div class="letter center">
+      <p style="font-size:16px; font-weight:950;">
+        Come here.
+      </p>
+      <p class="tiny">
+        (You can screenshot. I won’t stop you.)
+      </p>
+
+      <div class="btnRow" style="justify-content:center;">
+        <button class="primary" onclick="location.reload()">Again</button>
+      </div>
+    </div>
+  `;
+        }
+
+        /* ==========================
+           RANDOM FLIRTY NOTIFS
+        ========================== */
+        setInterval(() => {
+            const lines = [
+                "You’re smiling, aren’t you.",
+                "Stop being cute.",
+                "I know you miss me.",
+                "Don’t act innocent.",
+                "Good girl 😌",
+                "You’re mine. Continue."
+            ];
+            if (level <= 5 && Math.random() < 0.32) {
+                toast("…", lines[Math.floor(Math.random() * lines.length)]);
+            }
+        }, 9000);
+
+        /* ==========================
+           INIT
+        ========================== */
+        function init() {
+            initExtras();
+            document.getElementById("resetSave").onclick = resetSave;
+
+            const loaded = loadGame();
+            updateHUD();
+
+            if (loaded) {
+                toast("Back.", "You came back.");
+                goToLevel(level);
+            } else {
+                goToLevel(1);
+            }
+        }
+        init();
+    </script>
+</body>
+
+</html>
